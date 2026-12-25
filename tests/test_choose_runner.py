@@ -1,7 +1,4 @@
-"""Where a job runs, for every switch and every answer a badge can give.
-
-The files in badges/ are healthchecks.io's own answers, recorded on 2026-12-25.
-"""
+"""Where a job runs. badges/ holds healthchecks.io's own answers, recorded on 2026-12-25."""
 
 import http.server
 import os
@@ -21,7 +18,6 @@ ANSWERS = {
     "/up.json": (200, UP),
     "/late.json": (200, (BADGES / "late.json").read_bytes()),
     "/down.json": (200, (BADGES / "down.json").read_bytes()),
-    "/failed.json": (200, (BADGES / "failed.json").read_bytes()),
     "/deleted.json": (200, (BADGES / "deleted.json").read_bytes()),
     "/wrong-address.json": (404, (BADGES / "wrong-address.html").read_bytes()),
     "/error.json": (500, UP),

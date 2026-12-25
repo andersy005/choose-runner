@@ -26,13 +26,13 @@ jobs:
   test:
     needs: route
     if: ${{ !cancelled() }}
-    runs-on: ${{ needs.route.outputs.runner || 'ubuntu-latest' }}
+    runs-on: ${{ needs.route.result == 'success' && needs.route.outputs.runner || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - run: make test
 ```
 
-Keep both `if` and `|| 'ubuntu-latest'`. They let `test` run when the `route` job fails, or when GitHub can't download this action. The `if` also ignores every other job in `needs`, so if `test` must wait for one to succeed, add `&& needs.<job>.result == 'success'`.
+Keep the `if` and the whole `runs-on`. They let `test` run when the `route` job fails, or when GitHub can't download this action. The `if` also ignores every other job in `needs`, so if `test` must wait for one to succeed, add `&& needs.<job>.result == 'success'`.
 
 ## Inputs and output
 
