@@ -5,7 +5,7 @@ inputs:
     description: "`auto` lets jobs use the fleet. Anything else means a hosted runner"
     default: ""
   badge:
-    description: Address of the fleet's healthchecks.io badge, in the JSON format with 3 states (.json3)
+    description: Address of the fleet's healthchecks.io badge, in the JSON format with 3 states
     default: ""
   fleet:
     description: Label of the fleet's runners

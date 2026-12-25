@@ -18,35 +18,34 @@ BADGES = Path(__file__).parent / "badges"
 UP = (BADGES / "up.json").read_bytes()
 
 ANSWERS = {
-    "/up.json3": (200, UP),
-    "/late.json3": (200, (BADGES / "late.json").read_bytes()),
-    "/down.json3": (200, (BADGES / "down.json").read_bytes()),
-    "/failed.json3": (200, (BADGES / "failed.json").read_bytes()),
-    "/deleted.json3": (200, (BADGES / "deleted.json").read_bytes()),
-    "/wrong-address.json3": (404, (BADGES / "wrong-address.html").read_bytes()),
-    "/error.json3": (500, UP),
-    "/slow.json3": (200, UP),
-    "/cut-off.json3": (200, UP[:20]),
-    "/not-json.json3": (200, b"up"),
-    "/other-json.json3": (200, b'["up"]'),
-    "/nothing.json3": (200, b""),
-    "/text-total.json3": (200, b'{"status": "up", "total": "0"}'),
-    "/no-total.json3": (200, b'{"status": "up"}'),
-    "/up-and-more.json3": (200, UP + b"garbage"),
-    "/up-twice.json3": (200, UP + UP),
-    "/broken-off.json3": (200, UP),
-    "/2-states.json": (200, UP),
+    "/up.json": (200, UP),
+    "/late.json": (200, (BADGES / "late.json").read_bytes()),
+    "/down.json": (200, (BADGES / "down.json").read_bytes()),
+    "/failed.json": (200, (BADGES / "failed.json").read_bytes()),
+    "/deleted.json": (200, (BADGES / "deleted.json").read_bytes()),
+    "/wrong-address.json": (404, (BADGES / "wrong-address.html").read_bytes()),
+    "/error.json": (500, UP),
+    "/slow.json": (200, UP),
+    "/cut-off.json": (200, UP[:20]),
+    "/not-json.json": (200, b"up"),
+    "/other-json.json": (200, b'["up"]'),
+    "/nothing.json": (200, b""),
+    "/text-total.json": (200, b'{"status": "up", "total": "0"}'),
+    "/no-total.json": (200, b'{"status": "up"}'),
+    "/up-and-more.json": (200, UP + b"garbage"),
+    "/up-twice.json": (200, UP + UP),
+    "/broken-off.json": (200, UP),
 }
 
 
 class Badge(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/slow.json3":
+        if self.path == "/slow.json":
             time.sleep(12)
         status, body = ANSWERS[self.path]
         try:
             self.send_response(status)
-            self.send_header("Content-Length", str(len(body) + (self.path == "/broken-off.json3")))
+            self.send_header("Content-Length", str(len(body) + (self.path == "/broken-off.json")))
             self.end_headers()
             self.wfile.write(body)
         except OSError:
@@ -90,19 +89,19 @@ class ChooseRunner(unittest.TestCase):
         self.server.server_close()
 
     def test_only_auto_and_up_give_the_fleet(self):
-        up = f"{self.address}/up.json3"
+        up = f"{self.address}/up.json"
         cases = {
             "auto, badge up": (("auto", up), "my-fleet"),
             "switch hosted": (("hosted", up), "ubuntu-latest"),
             "switch missing": (("", up), "ubuntu-latest"),
             "switch unknown": (("Auto ", up), "ubuntu-latest"),
             "badge address missing": (("auto", ""), "ubuntu-latest"),
-            "badge host out of reach": (("auto", "http://127.0.0.1:1/up.json3"), "ubuntu-latest"),
+            "badge host out of reach": (("auto", "http://127.0.0.1:1/up.json"), "ubuntu-latest"),
             "no fleet label": (("auto", up, ""), "ubuntu-latest"),
         }
         for path in ANSWERS:
-            if path != "/up.json3":
-                cases[f"badge {path[1:].removesuffix('.json3')}"] = (("auto", self.address + path), "ubuntu-latest")
+            if path != "/up.json":
+                cases[f"badge {path[1:].removesuffix('.json')}"] = (("auto", self.address + path), "ubuntu-latest")
         with ThreadPoolExecutor(len(cases)) as pool:
             answers = {case: pool.submit(choose, *args) for case, (args, _) in cases.items()}
         for case, (args, runner) in cases.items():

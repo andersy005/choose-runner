@@ -39,7 +39,7 @@ Keep both `if` and `|| 'ubuntu-latest'`. They let `test` run when the `route` jo
 | Input    | Meaning                                               | Default         |
 | -------- | ----------------------------------------------------- | --------------- |
 | `switch` | `auto` lets jobs use the fleet                        | empty           |
-| `badge`  | Address of the badge, in the `.json3` format          | empty           |
+| `badge`  | Address of the badge, JSON with 3 states          | empty           |
 | `fleet`  | Label of the self-hosted runners                      | none, required  |
 | `hosted` | Label of the hosted runner to fall back to            | `ubuntu-latest` |
 
@@ -48,7 +48,7 @@ The output `runner` is the label for `runs-on`.
 ## What a badge can't tell you
 
 - A paused check and one that has never been pinged both say `up`. Report a new check down before you use its badge, and don't pause it.
-- The plain `.json` badge says `up` for a late check, so use `.json3`.
+- The JSON badge with 2 states says `up` for a late check. Use the one with 3 states, which healthchecks.io's API calls `json3`. Both addresses end in `.json`.
 - GitHub prints an action's inputs in the run's log, the badge's address included.
 
 ## Test it
