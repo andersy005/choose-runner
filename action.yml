@@ -1,0 +1,30 @@
+name: Choose a runner
+description: Answers with a self-hosted fleet's label while the fleet is healthy, and with a hosted runner's otherwise
+inputs:
+  switch:
+    description: "`auto` lets jobs use the fleet. Anything else means a hosted runner"
+    default: ""
+  badge:
+    description: Address of the fleet's healthchecks.io badge, in the JSON format with 3 states (.json3)
+    default: ""
+  fleet:
+    description: Label of the fleet's runners
+    required: true
+  hosted:
+    description: Label of the hosted runner to fall back to
+    default: ubuntu-latest
+outputs:
+  runner:
+    description: The label for runs-on
+    value: ${{ steps.choose.outputs.runner }}
+runs:
+  using: composite
+  steps:
+    - id: choose
+      shell: bash
+      env:
+        SWITCH: ${{ inputs.switch }}
+        BADGE: ${{ inputs.badge }}
+        FLEET: ${{ inputs.fleet }}
+        HOSTED: ${{ inputs.hosted }}
+      run: bash "$GITHUB_ACTION_PATH/choose-runner.sh"

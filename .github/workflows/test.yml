@@ -1,0 +1,22 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests
+      - id: choose
+        uses: ./
+        with:
+          fleet: my-fleet
+      - name: Check that the action answers without a switch or a badge
+        env:
+          RUNNER_LABEL: ${{ steps.choose.outputs.runner }}
+        run: test "$RUNNER_LABEL" = ubuntu-latest
